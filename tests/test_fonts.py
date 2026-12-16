@@ -19,6 +19,12 @@ def test_catalog_has_both_roles() -> None:
         assert all(choice.name and choice.weights for choice in catalog[role])
 
 
+def test_reading_catalog_includes_sans_families() -> None:
+    catalog = {choice.name: choice.weights for choice in fonts.choices_for("reading")}
+    for family in ("Roboto", "Open Sans", "Source Sans 3", "Lato", "Noto Sans", "IBM Plex Sans"):
+        assert catalog[family] == "ital,wght@0,400;0,600;1,400"
+
+
 def test_weights_lookup_is_case_insensitive() -> None:
     assert fonts.weights_for("mono", "fira code") == "wght@400;600"
     assert fonts.weights_for("reading", "Helvetica Neue") is None
@@ -29,6 +35,16 @@ def test_stylesheet_imports_google_fonts() -> None:
     assert "family=Crimson+Pro:ital,wght@0,400;0,600;1,400" in css
     assert "family=Fira+Code:wght@400;600" in css
     assert "text-decoration-line: underline;" in css
+
+
+def test_code_size_controls_markdown_code() -> None:
+    config = load_config()
+    larger_code = replace(config, type=replace(config.type, code_size="16px"))
+    css = stylesheet(larger_code)
+    inline_rule = css.split("code, kbd, samp {", maxsplit=1)[1].split("}", maxsplit=1)[0]
+    block_rule = css.split("body.markdown-page pre {", maxsplit=1)[1].split("}", maxsplit=1)[0]
+    assert "font-size: 16px;" in inline_rule
+    assert "font-size: 16px;" in block_rule
 
 
 def test_link_underline_setting_changes_the_stylesheet() -> None:

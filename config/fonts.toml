@@ -52,12 +52,37 @@ weights = "ital,wght@0,400;0,700;1,400"
 name = "IBM Plex Serif"
 weights = "ital,wght@0,400;0,600;1,400"
 
+# Sans-serif options
 [[reading.fonts]]
 name = "Atkinson Hyperlegible"
 weights = "ital,wght@0,400;0,700;1,400"
 
 [[reading.fonts]]
 name = "Inter"
+weights = "ital,wght@0,400;0,600;1,400"
+
+[[reading.fonts]]
+name = "Roboto"
+weights = "ital,wght@0,400;0,600;1,400"
+
+[[reading.fonts]]
+name = "Open Sans"
+weights = "ital,wght@0,400;0,600;1,400"
+
+[[reading.fonts]]
+name = "Source Sans 3"
+weights = "ital,wght@0,400;0,600;1,400"
+
+[[reading.fonts]]
+name = "Lato"
+weights = "ital,wght@0,400;0,600;1,400"
+
+[[reading.fonts]]
+name = "Noto Sans"
+weights = "ital,wght@0,400;0,600;1,400"
+
+[[reading.fonts]]
+name = "IBM Plex Sans"
 weights = "ital,wght@0,400;0,600;1,400"
 
 [mono]
