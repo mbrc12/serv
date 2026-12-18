@@ -86,11 +86,15 @@ def _render_toc_list(nodes: list[Heading]) -> str:
 
 
 def build_toc(entries: list[tuple[int, str, str]]) -> str:
-    """Return a folded table of contents, or '' for a headingless page.
+    """Return a folded TOC, omitting the first h1 used as the Markdown title.
 
     The native ``details`` element keeps the folder working without JavaScript;
     omitting ``open`` leaves it closed until the reader asks for it.
     """
+    for index, (level, _, _) in enumerate(entries):
+        if level == 1:
+            entries = entries[:index] + entries[index + 1 :]
+            break
     if not entries:
         return ""
     top = min(level for level, _, _ in entries)

@@ -29,12 +29,25 @@ def test_pandoc_slug_rules() -> None:
     assert pandoc_slug("???") == "section"
 
 
-def test_toc_follows_first_h1(renderer: MarkdownRenderer) -> None:
+def test_toc_follows_first_h1_without_listing_the_title(renderer: MarkdownRenderer) -> None:
     html = render(renderer, "Intro\n\n# Title\n\n## Part\n\n### Deep\n")
-    toc = html.index('<nav id="TOC"')
-    assert html.index("<h1") < toc < html.index("<h2")
-    assert 'href="#part"' in html
-    assert 'href="#deep"' in html
+    toc_start = html.index('<nav id="TOC"')
+    toc_end = html.index("</nav>", toc_start)
+    toc_html = html[toc_start:toc_end]
+    assert html.index("<h1") < toc_start < html.index("<h2")
+    assert 'href="#title"' not in toc_html
+    assert 'href="#part"' in toc_html
+    assert 'href="#deep"' in toc_html
+
+
+def test_toc_keeps_h1_sections_after_the_title(renderer: MarkdownRenderer) -> None:
+    html = render(renderer, "# Title\n\n# Section\n\n## Part\n")
+    toc_start = html.index('<nav id="TOC"')
+    toc_end = html.index("</nav>", toc_start)
+    toc_html = html[toc_start:toc_end]
+    assert 'href="#title"' not in toc_html
+    assert 'href="#section"' in toc_html
+    assert 'href="#part"' in toc_html
 
 
 def test_toc_falls_back_to_document_start(renderer: MarkdownRenderer) -> None:
@@ -125,9 +138,10 @@ def test_raw_html_is_allowed(renderer: MarkdownRenderer) -> None:
     assert '<div class="note">kept</div>' in html
 
 
-def test_single_h1_document_still_renders(renderer: MarkdownRenderer) -> None:
+def test_single_h1_title_has_no_empty_toc(renderer: MarkdownRenderer) -> None:
     html = render(renderer, "# Only heading\n\nBody.\n")
-    assert html.count("<nav id=\"TOC\"") == 1
+    assert '<h1 id="only-heading">Only heading</h1>' in html
+    assert '<details class="toc">' not in html
 
 
 def test_fenced_code_loads_prism_for_its_language(renderer: MarkdownRenderer) -> None:
